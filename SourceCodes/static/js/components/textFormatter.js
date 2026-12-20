@@ -129,14 +129,22 @@ let TextFormatter = Vue.component("text-formatter", {
             if (lastMaruIndex !== -1) {
               breakPoint = lastMaruIndex + 1;
             } else {
-              const punctuationRegex = /[、」）)]/g;
-              let lastPunctuationIndex = -1;
-              let match;
-              const searchRange = remainingLine.substring(0, 200);
-              while ((match = punctuationRegex.exec(searchRange)) !== null) {
-                lastPunctuationIndex = match.index;
+              let targetBracket = null;
+              if (/^[ 　]?「/.test(remainingLine)) {
+                targetBracket = '」';
+              } else if (/^[ 　]?（/.test(remainingLine)) {
+                targetBracket = '）';
+              } else if (/^[ 　]?\(/.test(remainingLine)) {
+                targetBracket = ')';
               }
-              breakPoint = (lastPunctuationIndex !== -1) ? lastPunctuationIndex + 1 : 200;
+
+              if (targetBracket !== null) {
+                const searchRange = remainingLine.substring(0, 200);
+                const lastBracketIndex = searchRange.lastIndexOf(targetBracket);
+                breakPoint = (lastBracketIndex !== -1) ? lastBracketIndex + 1 : 200;
+              } else {
+                breakPoint = 200;
+              }
             }
             resultLines.push(remainingLine.substring(0, breakPoint));
             remainingLine = remainingLine.substring(breakPoint);
